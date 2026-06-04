@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Portfolio — Santiago Castrillón</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@300;400;700&family=Special+Elite&display=swap');
+  :root{--black:#0a0a0a;--red:#c0392b;--yellow:#d4a017;--cream:#f0e6c8;--gray:#888;--white:#f5f0e8;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--black);color:var(--white);font-family:'Oswald',sans-serif;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.35;}
+
+  /* MODAL */
+  #video-modal{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.92);}
+  #video-modal.open{display:flex;}
+  .modal-inner{position:relative;width:90vw;max-width:960px;}
+  .modal-inner iframe{width:100%;aspect-ratio:16/9;border:none;display:block;}
+  .modal-close{position:absolute;top:-40px;right:0;background:none;border:none;color:var(--cream);font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:.2em;cursor:pointer;opacity:.7;transition:opacity .2s;}
+  .modal-close:hover{opacity:1;}
+  .modal-title{position:absolute;bottom:-36px;left:0;font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:.25em;color:var(--gray);text-transform:uppercase;}
+
+  header{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:18px 48px;background:linear-gradient(to bottom,rgba(10,10,10,.98),transparent);}
+  .logo{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.3em;color:var(--cream);}
+  .logo span{color:var(--red);}
+  nav{display:flex;align-items:center;gap:32px;}
+  nav a{font-family:'Oswald',sans-serif;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gray);text-decoration:none;transition:color .3s;}
+  nav a:hover{color:var(--cream);}
+  .lang-toggle{display:flex;border:1px solid var(--red);overflow:hidden;}
+  .lang-btn{background:none;border:none;color:var(--gray);font-family:'Oswald',sans-serif;font-size:.7rem;letter-spacing:.15em;padding:5px 12px;cursor:pointer;transition:all .3s;text-transform:uppercase;}
+  .lang-btn.active{background:var(--red);color:var(--white);}
+
+  #hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:120px 40px 80px;position:relative;overflow:hidden;max-width:100%;margin:0;}
+  .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse at center,#1a0a0a 0%,#0a0a0a 70%);}
+  .hero-lines{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(255,255,255,.012) 3px,rgba(255,255,255,.012) 4px);}
+  .hero-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.85) 100%);}
+  .hero-content{position:relative;z-index:2;}
+  .hero-eyebrow{font-size:.7rem;letter-spacing:.5em;color:var(--red);text-transform:uppercase;margin-bottom:20px;}
+  .hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(5rem,15vw,14rem);line-height:.88;color:var(--cream);text-transform:uppercase;text-shadow:4px 4px 0 var(--red),8px 8px 30px rgba(192,57,43,.3);margin-bottom:48px;}
+  .hero-title .name-line{display:block;}
+  .hero-title .accent{color:var(--red);}
+  .hero-cta{display:inline-block;border:1px solid var(--red);color:var(--cream);font-family:'Oswald',sans-serif;font-size:.75rem;letter-spacing:.3em;text-transform:uppercase;padding:14px 40px;text-decoration:none;transition:all .3s;position:relative;overflow:hidden;}
+  .hero-cta::before{content:'';position:absolute;inset:0;background:var(--red);transform:translateX(-100%);transition:transform .3s;z-index:-1;}
+  .hero-cta:hover::before{transform:translateX(0);}
+  .scroll-ind{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;opacity:.5;}
+  .scroll-ind span{font-size:.55rem;letter-spacing:.4em;color:var(--gray);text-transform:uppercase;}
+  .scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,var(--red),transparent);animation:scrollPulse 2s infinite;}
+  @keyframes scrollPulse{0%,100%{opacity:.3;transform:scaleY(.8);}50%{opacity:1;transform:scaleY(1);}}
+
+  section{padding:100px 48px;max-width:1200px;margin:0 auto;}
+  .section-label{font-size:.65rem;letter-spacing:.5em;color:var(--red);text-transform:uppercase;margin-bottom:12px;}
+  .section-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,6vw,5rem);color:var(--cream);line-height:1;margin-bottom:48px;position:relative;}
+  .section-title::after{content:'';display:block;width:60px;height:3px;background:var(--red);margin-top:16px;}
+
+  #about{border-top:1px solid rgba(255,255,255,.07);}
+  .about-grid{display:grid;grid-template-columns:1fr 2fr;gap:64px;align-items:start;}
+  .about-photo{aspect-ratio:3/4;background:linear-gradient(135deg,#1a1a1a,#2a1a0a);border:1px solid rgba(192,57,43,.3);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:4rem;color:rgba(192,57,43,.2);position:relative;overflow:hidden;}
+  .about-photo::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent,transparent 20px,rgba(192,57,43,.03) 20px,rgba(192,57,43,.03) 21px);}
+  .photo-credit{position:absolute;bottom:16px;left:16px;font-size:.6rem;letter-spacing:.2em;color:var(--red);text-transform:uppercase;}
+  .about-text{padding-top:8px;}
+  .about-text p{font-family:'Special Elite',serif;font-size:1rem;line-height:1.9;color:rgba(240,230,200,.75);margin-bottom:32px;}
+  .about-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+  .tag{border:1px solid rgba(192,57,43,.4);font-size:.6rem;letter-spacing:.2em;color:var(--red);padding:5px 12px;text-transform:uppercase;}
+
+  #works{border-top:1px solid rgba(255,255,255,.07);max-width:100%;padding:80px 48px;}
+  .tabs{display:flex;margin-bottom:48px;border-bottom:1px solid rgba(255,255,255,.1);}
+  .tab-btn{background:none;border:none;color:var(--gray);font-family:'Oswald',sans-serif;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;padding:14px 28px;cursor:pointer;transition:all .3s;border-bottom:2px solid transparent;margin-bottom:-1px;}
+  .tab-btn:hover{color:var(--cream);}
+  .tab-btn.active{color:var(--yellow);border-bottom-color:var(--yellow);}
+  .tab-content{display:none;}
+  .tab-content.active{display:grid;}
+  .grid-3{grid-template-columns:repeat(3,1fr);gap:2px;}
+
+  .poster-card{position:relative;aspect-ratio:2/3;overflow:hidden;cursor:pointer;background:#111;}
+  .poster-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s ease;}
+  .poster-card:hover img{transform:scale(1.04);}
+  .poster-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.95) 0%,rgba(0,0,0,.3) 55%,transparent 100%);z-index:2;}
+  .poster-info{position:absolute;bottom:0;left:0;right:0;padding:18px;z-index:3;transform:translateY(6px);transition:transform .3s;}
+  .poster-card:hover .poster-info{transform:translateY(0);}
+  .poster-genre{font-size:.55rem;letter-spacing:.3em;color:var(--red);text-transform:uppercase;margin-bottom:4px;}
+  .poster-title{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--cream);line-height:1.05;margin-bottom:4px;}
+  .poster-year{font-size:.6rem;letter-spacing:.2em;color:var(--yellow);margin-bottom:6px;}
+  .poster-badge{font-size:.48rem;letter-spacing:.12em;color:var(--yellow);opacity:.9;line-height:1.5;font-family:'Oswald',sans-serif;text-transform:uppercase;margin-bottom:5px;}
+  .poster-roles{font-size:.5rem;letter-spacing:.1em;color:rgba(240,230,200,.7);font-family:'Oswald',sans-serif;text-transform:uppercase;line-height:1.6;margin-top:4px;}
+  .poster-roles span{display:block;color:rgba(240,230,200,.45);}
+  .play-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);z-index:4;width:56px;height:56px;border:2px solid var(--cream);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:transform .3s;opacity:.9;background:rgba(0,0,0,.3);}
+  .play-icon svg{width:20px;height:20px;fill:var(--cream);margin-left:4px;}
+  .poster-card:hover .play-icon{transform:translate(-50%,-50%) scale(1);}
+
+  .redes-card{position:relative;aspect-ratio:1/1;overflow:hidden;background:#111;}
+  .redes-card img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease,filter .5s;}
+  .redes-card:hover img{transform:scale(1.06);filter:brightness(.6);}
+  .redes-overlay{position:absolute;inset:0;background:rgba(192,57,43,0);transition:background .3s;z-index:2;}
+  .redes-card:hover .redes-overlay{background:rgba(192,57,43,.15);}
+  .redes-info{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;z-index:3;opacity:0;transition:opacity .3s;}
+  .redes-card:hover .redes-info{opacity:1;}
+  .redes-card.clickable{cursor:pointer;}
+
+  #services{border-top:1px solid rgba(255,255,255,.07);}
+  .services-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;}
+  .service-card{background:#111;padding:40px 28px;border-top:3px solid var(--red);transition:background .3s,transform .3s;position:relative;overflow:hidden;}
+  .service-card::before{content:attr(data-num);position:absolute;bottom:-10px;right:10px;font-family:'Bebas Neue',sans-serif;font-size:6rem;color:rgba(255,255,255,.04);line-height:1;}
+  .service-card:hover{background:#161010;transform:translateY(-4px);}
+  .service-icon{font-size:1.8rem;margin-bottom:20px;filter:grayscale(1);transition:filter .3s;}
+  .service-card:hover .service-icon{filter:none;}
+  .service-name{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--cream);line-height:1;margin-bottom:12px;}
+  .service-desc{font-size:.75rem;color:var(--gray);line-height:1.7;letter-spacing:.05em;}
+
+  #contact{border-top:1px solid rgba(255,255,255,.07);text-align:center;padding-bottom:160px;}
+  #contact .section-title::after{margin:16px auto 0;}
+  .contact-tagline{font-family:'Special Elite',serif;font-size:1rem;color:var(--gray);margin-bottom:56px;letter-spacing:.05em;}
+  .contact-form{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px;}
+  .contact-form input,.contact-form textarea{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-bottom:1px solid rgba(192,57,43,.4);color:var(--cream);font-family:'Oswald',sans-serif;font-size:.85rem;letter-spacing:.1em;padding:14px 18px;outline:none;transition:border-color .3s,background .3s;resize:none;}
+  .contact-form input::placeholder,.contact-form textarea::placeholder{color:rgba(255,255,255,.25);}
+  .contact-form input:focus,.contact-form textarea:focus{background:rgba(192,57,43,.05);border-color:var(--red);}
+  .contact-form textarea{height:120px;}
+  .submit-btn{background:none;border:1px solid var(--red);color:var(--cream);font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.3em;padding:16px;cursor:pointer;transition:all .3s;text-transform:uppercase;position:relative;overflow:hidden;}
+  .submit-btn::before{content:'';position:absolute;inset:0;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .3s;z-index:-1;}
+  .submit-btn:hover::before{transform:scaleX(1);}
+
+  footer{border-top:1px solid rgba(255,255,255,.07);text-align:center;padding:40px 48px;}
+
+  .film-strip{width:100%;height:28px;background:repeating-linear-gradient(90deg,#0a0a0a 0px,#0a0a0a 10px,#1a1a1a 10px,#1a1a1a 20px);position:relative;overflow:hidden;}
+  .film-strip::before,.film-strip::after{content:'';position:absolute;top:4px;bottom:4px;left:0;right:0;background:repeating-linear-gradient(90deg,transparent 0px,transparent 6px,rgba(0,0,0,.8) 6px,rgba(0,0,0,.8) 10px,transparent 10px,transparent 14px,rgba(0,0,0,.8) 14px,rgba(0,0,0,.8) 20px);}
+</style>
+</head>
+<body>
+
+<!-- VIDEO MODAL -->
+<div id="video-modal" onclick="closeModal(event)">
+  <div class="modal-inner">
+    <button class="modal-close" onclick="closeModalBtn()">✕ CERRAR</button>
+    <iframe id="modal-iframe" src="" allowfullscreen allow="autoplay; fullscreen; picture-in-picture"></iframe>
+    <p class="modal-title" id="modal-title"></p>
+  </div>
+</div>
+
+<div class="film-strip"></div>
+
+<header>
+  <div class="logo">S<span>.</span>Castrillón</div>
+  <nav>
+    <a href="#about" data-i18n="nav_about">Sobre mí</a>
+    <a href="#works" data-i18n="nav_works">Trabajos</a>
+    <a href="#services" data-i18n="nav_services">Servicios</a>
+    <a href="#contact" data-i18n="nav_contact">Contacto</a>
+  </nav>
+  <div class="lang-toggle">
+    <button class="lang-btn active" onclick="setLang('es')">ES</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+  </div>
+</header>
+
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-lines"></div>
+  <div class="hero-vignette"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow" data-i18n="hero_eyebrow">Editor Audiovisual · Buenos Aires</p>
+    <h1 class="hero-title">
+      <span class="name-line">Santiago</span>
+      <span class="name-line accent">Castrillón</span>
+    </h1>
+    <a href="#works" class="hero-cta" data-i18n="hero_cta">Ver trabajos</a>
+  </div>
+  <div class="scroll-ind">
+    <span data-i18n="scroll">Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<section id="about">
+  <h2 class="section-title" data-i18n="about_title">Acerca de mí</h2>
+  <div class="about-grid">
+    <div class="about-photo" style="padding:0;">
+      <img src="https://res.cloudinary.com/dva3sb4ly/image/upload/q_auto/f_auto/v1780613013/WhatsApp_Image_2026-06-04_at_19.43.18_zgnqm1.jpg" alt="Santiago Castrillón" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"/>
+    </div>
+    <div class="about-text">
+      <p data-i18n="about_text">Montajista en formación en la Escuela Nacional de Experimentación y Realización Cinematográfica de Buenos Aires, Argentina. Interesado principalmente en el Montaje para Cine, TV, Videoclip, Publicidad y Moda. Interesado también en la labor de edición online, conformado y laboratorio digital.</p>
+      <div class="about-tags">
+        <span class="tag">ENERC</span>
+        <span class="tag" data-i18n="tag_cinema">Cine</span>
+        <span class="tag">TV</span>
+        <span class="tag">Videoclip</span>
+        <span class="tag" data-i18n="tag_fashion">Moda</span>
+        <span class="tag" data-i18n="tag_pub">Publicidad</span>
+        <span class="tag">DIT</span>
+        <span class="tag">Online</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="works">
+  <p class="section-label" data-i18n="works_label">Filmografía</p>
+  <h2 class="section-title" data-i18n="works_title">Trabajos</h2>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('cortos')" data-i18n="tab_cortos">Cortometrajes</button>
+    <button class="tab-btn" onclick="switchTab('clips')" data-i18n="tab_clips">Videoclips</button>
+    <button class="tab-btn" onclick="switchTab('fashion')" data-i18n="tab_fashion">Fashion Film</button>
+    <button class="tab-btn" onclick="switchTab('redes')" data-i18n="tab_redes">Redes</button>
+  </div>
+
+  <!-- CORTOS -->
+  <div class="tab-content active grid-3" id="tab-cortos">
+
+    <!-- 1. Dejarte, amarte -->
+    <div class="poster-card" onclick="openModal('https://player.vimeo.com/video/1198173332?h=61211ca525&autoplay=1','Dejarte, amarte')">
+      <img src="https://res.cloudinary.com/dva3sb4ly/image/upload/f_auto,q_auto/da_poster_gqnnm7" alt="Dejarte amarte"/>
+      <div class="poster-overlay"></div>
+      <div class="play-icon"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div>
+      <div class="poster-info">
+        <p class="poster-genre" data-i18n="genre_drama">Drama</p>
+        <p class="poster-title">Dejarte, amarte</p>
+        <p class="poster-year">2026 · ENERC</p>
+        <p class="poster-badge" data-i18n="badge_dejarte">★ Nominado — Mejor Montaje, Dirección, Sonido y Mejor Ficción · ENERC Se Proyecta 2026</p>
+        <p class="poster-roles">Edición · DIT · Deliveries<span data-i18n="sw_avid_da">Softwares: Avid Media Composer · DaVinci Resolve · Adobe Premiere Pro</span></p>
+      </div>
+    </div>
+
+    <!-- 2. En Nombre de tu Memoria -->
+    <div class="poster-card" onclick="openModal('https://player.vimeo.com/video/1198173331?h=7f7c4f6205&autoplay=1','En Nombre de tu Memoria')">
+      <img src="https://res.cloudinary.com/dva3sb4ly/image/upload/q_auto/f_auto/v1780541112/edtm_poster_fhsry2.jpg" alt="En Nombre de tu Memoria"/>
+      <div class="poster-overlay"></div>
+      <div class="play-icon"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div>
+      <div class="poster-info">
+        <p class="poster-genre" data-i18n="genre_doc">Documental</p>
+        <p class="poster-title">En Nombre de tu Memoria</p>
+        <p class="poster-year">2025 · ENERC</p>
+        <p class="poster-roles">Edición · Conformado · Deliveries<span data-i18n="sw_premiere">Software: Adobe Premiere Pro</span></p>
+      </div>
+    </div>
+
+    <!-- 3. Felicitas -->
+    <div class="poster-card">
+      <img src="https://res.cloudinary.com/dva3sb4ly/image/upload/q_auto/f_auto/v1780541187/flct_poster_euvjab.jpg" alt="Felicitas"/>
+      <div class="poster-overlay"></div>
+      <div class="poster-info">
+        <p class="poster-genre" data-i18n="genre_doc">Documental</p>
+        <p class="poster-title">Felicitas</p>
+        <p class="poster-year">2024 · ENERC</p>
+        <p class="poster-badge" data-i18n="badge_felicitas">★ Nominado Mejor Montaje · ENERC Se Proyecta 2025</p>
+        <p class="poster-roles">Edición<span data-i18n="sw_premiere">Software: Adobe Premiere Pro</span></p>
+      </div>
+    </div>
+
+    <!-- 4. Café con miel -->
+    <div class="poster-card" onclick="openModal('https://player.vimeo.com/video/1198173329?h=7802c44fcc&autoplay=1','Café con miel')">
+      <img src="https://res.cloudinary.com/dva3sb4ly/image/upload/q_auto/f_auto/v1780541232/ccm_poster_gxa1sk.jpg" alt="Café con miel"/>
+      <div class="poster-overlay"></div>
+      <div class="play-icon"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div>
+      <div class="poster-info">
+        <p class="poster-genre" data-i18n="genre_drama">Drama</p>
+        <p class="poster-title">Café con miel</p>
+        <p class="poster-year">2024</p>
+        <p class="poster-roles">Edición<span data-i18n="sw_premiere">Software: Adobe Premiere Pro</span></p>
+      </div>
+    </div>
+
+    <!-- 5. Experimento Stanislavski -->
+    <div class="poster-card" onclick="openModal('https://player.vimeo.com/video/1198185274?h=787639d25e&autoplay=1','Experimento Stanislavski')">
+      <img src="https://res.cloudinary.com/dva3sb4ly/image/upload/es_poster_wvrx0j" alt="Experimento Stanislavski"/>
+      <div class="poster-overlay"></div>
+      <div class="play-icon"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div>
+      <div class="poster-info">
+        <p class="poster-genre" data-i18n="genre_horror">Terror</p>
+        <p class="poster-title">Experimento Stanislavski</p>
+        <p class="poster-year">2024</p>
+        <p class="poster-roles">Asistencia de Edición · Edición<span data-i18n="sw_premiere">Software: Adobe Premiere Pro</span></p>
+      </div>
+    </div>
+
+    <!-- 6. La Guerra de un recuerdo -->
+    <div class="poster-card" onclick="openModal('https://player.vimeo.com/video/1198173330?h=d5b4904c81&autoplay=1','La Guerra de un recuerdo')">
+      <img src="https://res.cloudinary.com/dva3sb4ly/image/upload/q_auto/f_auto/v1780594106/Captura_de_pantalla_2026-06-04_142851_ed87um.png" alt="La Guerra de un recuerdo"/>
+      <div class="poster-overlay"></div>
+      <div class="play-icon"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div>
+      <div class="poster-info">
+        <p class="poster-genre" data-i18n="genre_drama">Drama</p>
+        <p class="poster-title">La Guerra de un recuerdo</p>
+        <p class="poster-year">2024</p>
+        <p class="poster-roles">Edición · VFX<span data-i18n="sw_premiere_ae">Softwares: Adobe Premiere Pro · Adobe After Effects</span></p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CLIPS -->
+  <div class="tab-content grid-3" id="tab-clips">
+    <div class="poster-card" onclick="openModal('https://www.youtube.com/embed/aqRvYvAJo0I?autoplay=1','ARSIS — TIC TAC: HORA CERO')">
+      <img src="https://res.cloudinary.com/dva3sb4ly/image/upload/q_auto/f_auto/v1780594398/Captura_de_pantalla_2026-06-04_143417_hqfnbc.png" alt="ARSIS - TIC TAC: HORA CERO"/>
+      <div class="poster-overlay"></div>
+      <div class="play-icon"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div>
+      <div class="poster-info">
+        <p class="poster-genre">Videoclip</p>
+        <p class="poster-title">ARSIS — TIC TAC: HORA CERO</p>
+        <p class="poster-year">2025</p>
+        <p class="poster-roles">Edición · Conformado · Deliveries<span data-i18n="sw_avid_da_short">Softwares: Avid Media Composer · DaVinci Resolve</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FASHION -->
+  <div class="tab-content" id="tab-fashion" style="grid-template-columns:repeat(3,1fr);gap:2px;">
+    <div class="poster-card" onclick="openModal('https://player.vimeo.com/video/1198181537?h=fffb8b3cb3&autoplay=1','Cuerpo Escurridizo')">
+      <img src="https://res.cloudinary.com/dva3sb4ly/image/upload/q_auto/f_auto/v1780594221/Captura_de_pantalla_2026-06-04_143121_kd0aj3.png" alt="Cuerpo Escurridizo"/>
+      <div class="poster-overlay"></div>
+      <div class="play-icon"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div>
+      <div class="poster-info">
+        <p class="poster-genre">Fashion Film</p>
+        <p class="poster-title">Cuerpo Escurridizo</p>
+        <p class="poster-year">2025 · FADU UBA</p>
+        <p class="poster-roles">Edición · Diseño Sonoro · Corrección de color · Deliveries<span data-i18n="sw_premiere_da">Softwares: Adobe Premiere Pro · DaVinci Resolve</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- REDES -->
+  <div class="tab-content" id="tab-redes" style="grid-template-columns:repeat(4,1fr);gap:2px;">
+    <div class="redes-card clickable" onclick="window.open('https://www.instagram.com/artierevista/','_blank')">
+      <img src="https://res.cloudinary.com/dva3sb4ly/image/upload/q_auto/f_auto/v1780594777/WhatsApp_Image_2025-06-24_at_09.56.59_brzcyk.jpg" alt="Artie Revista"/>
+      <div class="redes-overlay"></div>
+      <div class="redes-info">
+        <p class="poster-genre">Revista</p>
+        <p class="poster-title">Artie Revista</p>
+        <p class="poster-year" style="color:var(--cream);opacity:.7;">↗ Ver Instagram</p>
+      </div>
+    </div>
+    <div class="redes-card clickable" onclick="openModal('https://player.vimeo.com/video/1198184244?h=2092b68310&autoplay=1','Fierro Films')">
+      <img src="https://res.cloudinary.com/dva3sb4ly/image/upload/q_auto/f_auto/v1780594869/Logo_FIERRO_jyxvzn.png" alt="Fierro Films"/>
+      <div class="redes-overlay"></div>
+      <div class="redes-info">
+        <p class="poster-genre">Productora</p>
+        <p class="poster-title">Fierro Films</p>
+        <p class="poster-year" style="color:var(--cream);opacity:.7;">▶ Ver video</p>
+      </div>
+    </div>
+    <div class="redes-card clickable" onclick="window.open('https://www.instagram.com/nucapitalus/','_blank')">
+      <img src="https://res.cloudinary.com/dva3sb4ly/image/upload/q_auto/f_auto/v1780594998/326074394_2481514598654452_6816442268506660304_n_ln2vla.jpg" alt="NuCapital Investments"/>
+      <div class="redes-overlay"></div>
+      <div class="redes-info">
+        <p class="poster-genre">Instagram</p>
+        <p class="poster-title">NuCapital Investments</p>
+        <p class="poster-year" style="color:var(--cream);opacity:.7;">↗ Ver Instagram</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="services">
+  <p class="section-label" data-i18n="services_label">Especialidades</p>
+  <h2 class="section-title" data-i18n="services_title">Servicios</h2>
+  <div class="services-grid">
+    <div class="service-card" data-num="01">
+      <div class="service-icon">🎬</div>
+      <p class="service-name" data-i18n="svc1_name">Edición</p>
+      <p class="service-desc" data-i18n="svc1_desc">Montaje narrativo para cine, TV, publicidad y contenido digital. Estructura dramática y ritmo.</p>
+    </div>
+    <div class="service-card" data-num="02">
+      <div class="service-icon">🎞</div>
+      <p class="service-name" data-i18n="svc2_name">Asistencia de Edición</p>
+      <p class="service-desc" data-i18n="svc2_desc">Organización de material, sincronización, manejo de proxies y asistencia técnica en sala de montaje.</p>
+    </div>
+    <div class="service-card" data-num="03">
+      <div class="service-icon">💻</div>
+      <p class="service-name" data-i18n="svc3_name">Editor Online</p>
+      <p class="service-desc" data-i18n="svc3_desc">Conformado, edición online y laboratorio digital. Preparación de entrega para broadcast y plataformas.</p>
+    </div>
+    <div class="service-card" data-num="04">
+      <div class="service-icon">📷</div>
+      <p class="service-name">DIT</p>
+      <p class="service-desc" data-i18n="svc4_desc">Digital Imaging Technician. Gestión de datos en rodaje, LUTs, backup y control de calidad de imagen.</p>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <p class="section-label" data-i18n="contact_label">Créditos finales</p>
+  <h2 class="section-title" data-i18n="contact_title">Contacto</h2>
+  <p class="contact-tagline" data-i18n="contact_sub">¿Tenés un proyecto? Hablemos.</p>
+  <div class="contact-form">
+    <input type="text" data-i18n-placeholder="form_name" placeholder="Tu nombre"/>
+    <input type="email" data-i18n-placeholder="form_email" placeholder="Tu email"/>
+    <textarea data-i18n-placeholder="form_msg" placeholder="Contame sobre tu proyecto..."></textarea>
+    <button class="submit-btn" data-i18n="form_send">Enviar mensaje</button>
+  </div>
+</section>
+
+<div class="film-strip"></div>
+<footer></footer>
+
+<script>
+const i18n = {
+  es:{
+    nav_about:'Sobre mí',nav_works:'Trabajos',nav_services:'Servicios',nav_contact:'Contacto',
+    hero_eyebrow:'Editor Audiovisual · Buenos Aires',
+    hero_cta:'Ver trabajos',scroll:'Scroll',
+    about_label:'Acerca de',about_title:'Acerca de mí',
+    about_text:'Montajista en formación en la Escuela Nacional de Experimentación y Realización Cinematográfica de Buenos Aires, Argentina. Interesado principalmente en el Montaje para Cine, TV, Videoclip, Publicidad y Moda. Interesado también en la labor de edición online, conformado y laboratorio digital.',
+    photo_credit:'Tu foto aquí',tag_cinema:'Cine',tag_fashion:'Moda',tag_pub:'Publicidad',
+    works_label:'Filmografía',works_title:'Trabajos',
+    tab_cortos:'Cortometrajes',tab_clips:'Videoclips',tab_fashion:'Fashion Film',tab_redes:'Redes',
+    genre_drama:'Drama',genre_doc:'Documental',genre_horror:'Terror',
+    badge_dejarte:'★ Nominado — Mejor Montaje, Dirección, Sonido y Mejor Ficción · ENERC Se Proyecta 2026',
+    badge_felicitas:'★ Nominado Mejor Montaje · ENERC Se Proyecta 2025',
+    sw_avid_da:'Softwares: Avid Media Composer · DaVinci Resolve · Adobe Premiere Pro',
+    sw_premiere:'Software: Adobe Premiere Pro',
+    sw_premiere_ae:'Softwares: Adobe Premiere Pro · Adobe After Effects',
+    sw_avid_da_short:'Softwares: Avid Media Composer · DaVinci Resolve',
+    sw_premiere_da:'Softwares: Adobe Premiere Pro · DaVinci Resolve',
+    services_label:'Especialidades',services_title:'Servicios',
+    svc1_name:'Edición',svc1_desc:'Montaje narrativo para cine, TV, publicidad y contenido digital. Estructura dramática y ritmo.',
+    svc2_name:'Asistencia de Edición',svc2_desc:'Organización de material, sincronización, manejo de proxies y asistencia técnica en sala de montaje.',
+    svc3_name:'Editor Online',svc3_desc:'Conformado, edición online y laboratorio digital. Preparación de entrega para broadcast y plataformas.',
+    svc4_desc:'Digital Imaging Technician. Gestión de datos en rodaje, LUTs, backup y control de calidad de imagen.',
+    contact_label:'Créditos finales',contact_title:'Contacto',contact_sub:'¿Tenés un proyecto? Hablemos.',
+    form_name:'Tu nombre',form_email:'Tu email',form_msg:'Contame sobre tu proyecto...',form_send:'Enviar mensaje'
+  },
+  en:{
+    nav_about:'About',nav_works:'Works',nav_services:'Services',nav_contact:'Contact',
+    hero_eyebrow:'Audiovisual Editor · Buenos Aires',
+    hero_cta:'View works',scroll:'Scroll',
+    about_label:'About',about_title:'About me',
+    about_text:'Film editor studying at the National School of Experimentation and Filmmaking (ENERC) in Buenos Aires, Argentina. Primarily interested in editing for Film, TV, Music Videos, Advertising, and Fashion. Also interested in online editing, conforming, and digital laboratory work.',
+    photo_credit:'Your photo here',tag_cinema:'Film',tag_fashion:'Fashion',tag_pub:'Advertising',
+    works_label:'Filmography',works_title:'Works',
+    tab_cortos:'Short Films',tab_clips:'Music Videos',tab_fashion:'Fashion Film',tab_redes:'Social Media',
+    genre_drama:'Drama',genre_doc:'Documentary',genre_horror:'Horror',
+    badge_dejarte:'★ Nominated — Best Editing, Direction, Sound & Best Fiction · ENERC Se Proyecta 2026',
+    badge_felicitas:'★ Nominated Best Editing · ENERC Se Proyecta 2025',
+    sw_avid_da:'Software: Avid Media Composer · DaVinci Resolve · Adobe Premiere Pro',
+    sw_premiere:'Software: Adobe Premiere Pro',
+    sw_premiere_ae:'Software: Adobe Premiere Pro · Adobe After Effects',
+    sw_avid_da_short:'Software: Avid Media Composer · DaVinci Resolve',
+    sw_premiere_da:'Software: Adobe Premiere Pro · DaVinci Resolve',
+    services_label:'Specialties',services_title:'Services',
+    svc1_name:'Editing',svc1_desc:'Narrative editing for film, TV, advertising and digital content. Dramatic structure and rhythm.',
+    svc2_name:'Assistant Editor',svc2_desc:'Material organization, syncing, proxy management and technical assistance in the editing room.',
+    svc3_name:'Online Editor',svc3_desc:'Conforming, online editing and digital laboratory. Delivery preparation for broadcast and streaming platforms.',
+    svc4_desc:'Digital Imaging Technician. On-set data management, LUTs, backup and image quality control.',
+    contact_label:'End Credits',contact_title:'Contact',contact_sub:"Got a project? Let's talk.",
+    form_name:'Your name',form_email:'Your email',form_msg:'Tell me about your project...',form_send:'Send message'
+  }
+};
+
+function setLang(lang){
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.textContent===lang.toUpperCase()));
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.getAttribute('data-i18n');
+    if(i18n[lang][k]!==undefined) el.textContent=i18n[lang][k];
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{
+    const k=el.getAttribute('data-i18n-placeholder');
+    if(i18n[lang][k]!==undefined) el.placeholder=i18n[lang][k];
+  });
+  document.documentElement.lang=lang;
+}
+
+function switchTab(id){
+  document.querySelectorAll('.tab-content').forEach(t=>{t.classList.remove('active');t.style.display='none';});
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  const target=document.getElementById('tab-'+id);
+  if(target){target.classList.add('active');target.style.display='grid';if(id==='redes')target.style.gridTemplateColumns='repeat(4,1fr)';}
+  const map={cortos:0,clips:1,fashion:2,redes:3};
+  const btns=document.querySelectorAll('.tab-btn');
+  if(btns[map[id]])btns[map[id]].classList.add('active');
+}
+
+function openModal(src,title){
+  document.getElementById('modal-iframe').src=src;
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('video-modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModalBtn(){
+  document.getElementById('modal-iframe').src='';
+  document.getElementById('video-modal').classList.remove('open');
+  document.body.style.overflow='';
+}
+function closeModal(e){if(e.target===document.getElementById('video-modal'))closeModalBtn();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModalBtn();});
+</script>
+</body>
+</html>
