@@ -379,11 +379,12 @@
   <p class="section-label" data-i18n="contact_label">Créditos finales</p>
   <h2 class="section-title" data-i18n="contact_title">Contacto</h2>
   <p class="contact-tagline" data-i18n="contact_sub">¿Tenés un proyecto? Hablemos.</p>
-  <div class="contact-form">
-    <input type="text" data-i18n-placeholder="form_name" placeholder="Tu nombre"/>
-    <input type="email" data-i18n-placeholder="form_email" placeholder="Tu email"/>
-    <textarea data-i18n-placeholder="form_msg" placeholder="Contame sobre tu proyecto..."></textarea>
-    <button class="submit-btn" data-i18n="form_send">Enviar mensaje</button>
+  <div class="contact-form" id="contact-form">
+    <input type="text" name="name" data-i18n-placeholder="form_name" placeholder="Tu nombre" required/>
+    <input type="email" name="email" data-i18n-placeholder="form_email" placeholder="Tu email" required/>
+    <textarea name="message" data-i18n-placeholder="form_msg" placeholder="Contame sobre tu proyecto..." required></textarea>
+    <button class="submit-btn" id="submit-btn" data-i18n="form_send">Enviar mensaje</button>
+    <p id="form-status" style="font-size:.75rem;letter-spacing:.1em;margin-top:8px;min-height:1.2em;"></p>
   </div>
 </section>
 
@@ -480,6 +481,37 @@ function closeModalBtn(){
 }
 function closeModal(e){if(e.target===document.getElementById('video-modal'))closeModalBtn();}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModalBtn();});
+
+// FORMSPREE
+document.getElementById('contact-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const btn = document.getElementById('submit-btn');
+  const status = document.getElementById('form-status');
+  const lang = document.documentElement.lang || 'es';
+  btn.disabled = true;
+  btn.style.opacity = '.5';
+  status.style.color = 'var(--gray)';
+  status.textContent = lang === 'es' ? 'Enviando...' : 'Sending...';
+  try {
+    const res = await fetch('https://formspree.io/f/xbdelkql', {
+      method: 'POST',
+      headers: { 'Accept': 'application/json' },
+      body: new FormData(this)
+    });
+    if(res.ok) {
+      status.style.color = 'var(--yellow)';
+      status.textContent = lang === 'es' ? '✓ Mensaje enviado. ¡Gracias!' : '✓ Message sent. Thank you!';
+      this.reset();
+    } else {
+      throw new Error();
+    }
+  } catch {
+    status.style.color = 'var(--red)';
+    status.textContent = lang === 'es' ? 'Hubo un error. Intentá de nuevo.' : 'Something went wrong. Please try again.';
+  }
+  btn.disabled = false;
+  btn.style.opacity = '1';
+});
 </script>
 </body>
 </html>
